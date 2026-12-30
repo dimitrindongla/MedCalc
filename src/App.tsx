@@ -6,6 +6,7 @@ import { tools, calculatorPath } from './catalog/tools'
 import { Catalog } from './catalog/Catalog'
 import { SettingsPage, HistoryPage } from './features/LocalPages'
 import { Language, LocalData, useLocalData } from './preferences'
+
 export default function App() {
   const data = useLocalData()
   const {
