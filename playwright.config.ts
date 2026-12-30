@@ -1,6 +1,12 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const ciBuild = process.env.MEDCALC_CI_BUILD === '1'
+const preview = 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort'
+
 export default defineConfig({
+  forbidOnly: ciBuild,
+  // Avoid embedding commit authors, diffs and PR titles in published reports.
+  ...(ciBuild && { captureGitInfo: { commit: false, diff: false }, metadata: { ci: {} } }),
   testDir: './tests/e2e',
   fullyParallel: true,
   workers: 2,
@@ -10,8 +16,8 @@ export default defineConfig({
 
   use: {
     baseURL: 'http://127.0.0.1:4173',
-    screenshot: 'only-on-failure',
-    trace: 'retain-on-failure',
+    screenshot: ciBuild ? 'off' : 'only-on-failure',
+    trace: ciBuild ? 'off' : 'retain-on-failure',
   },
 
   projects: [
@@ -26,7 +32,7 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+    command: ciBuild ? preview : 'npm run build && ' + preview,
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,
     timeout: 120000,
